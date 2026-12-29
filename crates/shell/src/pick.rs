@@ -12,11 +12,19 @@ use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
+struct Com(bool);
+impl Drop for Com {
+    fn drop(&mut self) {
+        if self.0 {
+            unsafe { CoUninitialize() };
+        }
+    }
+}
 /// Blocks, so call it on its own thread.
 fn ask(kind: &GUID, name: &str, pattern: PCWSTR, suggest: PCWSTR) -> Option<String> {
     unsafe {
         CoUninitialize();
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let _com = Com(CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok());
         let d: IFileDialog = CoCreateInstance(kind, None, CLSCTX_ALL).ok()?;
         let name = HSTRING::from(name);
         d.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: PCWSTR(name.as_ptr()), pszSpec: pattern }]).ok()?;
