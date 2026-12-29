@@ -130,12 +130,16 @@ pub fn colour(link: &Link) {
                 break;
             }
             // What is under a resting pointer may change as well.
-            if let Some(c) = under(x, y) {
-                let now = (c, x, y, state == TAKEN);
-                if last != Some(now) {
-                    last = Some(now);
-                    link.send(Msg::Picked(last));
+            match under(x, y) {
+                Some(c) => {
+                    let now = (c, x, y, state == TAKEN);
+                    if last != Some(now) {
+                        last = Some(now);
+                        link.send(Msg::Picked(last));
+                    }
                 }
+                None if state == TAKEN => link.send(Msg::Picked(None)),
+                None => {}
             }
             if state == TAKEN {
                 break;
