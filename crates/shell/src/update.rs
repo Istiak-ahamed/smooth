@@ -144,6 +144,7 @@ fn wait(p: &mut Child, time: Duration) -> Option<bool> {
 pub fn hand_over(pid: u32, version: &str, args: &[String]) {
     if !guard::ended(pid, Duration::from_secs(20)) {
         smooth_platform::wins::end(pid);
+        guard::ended(pid, Duration::from_secs(5));
     }
     let me = exe();
     // smooth.old.exe → smooth.exe
@@ -158,6 +159,7 @@ pub fn hand_over(pid: u32, version: &str, args: &[String]) {
         None if win::there() => true,
         None => {
             let _ = p.kill();
+            let _ = p.wait();
             false
         }
     });
