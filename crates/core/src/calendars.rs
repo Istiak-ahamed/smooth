@@ -63,7 +63,7 @@ pub fn locale(of: Calendar, tag: &str) -> Option<String> {
         _ => "zh_CN",
     };
     let (language, calendar, numbers) = match of {
-        Calendar::Off | Calendar::Vietnamese => return None,
+        Calendar::Off | Calendar::Vietnamese | Calendar::Bengali => return None,
         Calendar::Gregorian => (tag, "gregorian", "latn"),
         Calendar::Persian => (tag, "persian", "latn"),
         Calendar::Islamic => (tag, "islamic-umalqura", "latn"),
