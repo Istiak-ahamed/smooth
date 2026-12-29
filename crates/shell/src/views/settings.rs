@@ -384,6 +384,7 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "bar.left",
             "bar.right",
             "bar.meters",
+            "bar.memory_alert",
             "bar.disk",
             "bar.drive",
             "bar.adapter",
