@@ -348,18 +348,20 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
             WM_DEVICECHANGE if matches!(w.0 as u32, DBT_DEVICEARRIVAL | DBT_DEVICEREMOVECOMPLETE) => push(Ev::Plugged),
             WM_POWERBROADCAST => match w.0 as u32 {
                 PBT_APMRESUMEAUTOMATIC => push(Ev::Resumed),
-                PBT_POWERSETTINGCHANGE => {
+                PBT_POWERSETTINGCHANGE if l.0 != 0 => {
                     let s = &*(l.0 as *const POWERBROADCAST_SETTING);
-                    if s.PowerSetting == GUID_CONSOLE_DISPLAY_STATE {
-                        push(Ev::Visible(s.Data[0] != 0));
-                    } else if s.PowerSetting == GUID_ACTIVE_POWERSCHEME {
+                    if s.PowerSetting == GUID_ACTIVE_POWERSCHEME {
                         push(Ev::Plan);
-                    } else if s.PowerSetting == GUID_DEVICE_POWER_POLICY_VIDEO_BRIGHTNESS {
-                        push(Ev::Brightness(s.Data[0]));
-                    } else if s.PowerSetting == GUID_POWER_SAVING_STATUS {
-                        push(Ev::Saver(1, s.Data[0] != 0));
-                    } else if s.PowerSetting == ENERGY_SAVER {
-                        push(Ev::Saver(2, s.Data[0] != 0));
+                    } else if s.DataLength >= 1 {
+                        if s.PowerSetting == GUID_CONSOLE_DISPLAY_STATE {
+                            push(Ev::Visible(s.Data[0] != 0));
+                        } else if s.PowerSetting == GUID_DEVICE_POWER_POLICY_VIDEO_BRIGHTNESS {
+                            push(Ev::Brightness(s.Data[0]));
+                        } else if s.PowerSetting == GUID_POWER_SAVING_STATUS {
+                            push(Ev::Saver(1, s.Data[0] != 0));
+                        } else if s.PowerSetting == ENERGY_SAVER {
+                            push(Ev::Saver(2, s.Data[0] != 0));
+                        }
                     }
                 }
                 _ => push(Ev::Power),
